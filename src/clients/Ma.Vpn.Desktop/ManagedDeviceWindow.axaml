@@ -1,0 +1,119 @@
+<Window xmlns:shared="using:Ma.Vpn.Desktop" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="Ma.Vpn.Desktop.ManagedDeviceWindow" Title="Qelray · Managed account" Width="460" Height="730"
+    MinWidth="360" MinHeight="570" WindowStartupLocation="CenterOwner" CanResize="True"
+    Background="{DynamicResource ClientBackground}" Foreground="{DynamicResource ClientText}"
+    FontFamily="avares://Avalonia.Fonts.Inter/Assets#Inter">
+  <Window.Resources>
+    <ResourceDictionary><ResourceDictionary.MergedDictionaries>
+      <ResourceInclude Source="avares://Ma.Vpn.Desktop/ClientPalette.axaml"/>
+    </ResourceDictionary.MergedDictionaries></ResourceDictionary>
+  </Window.Resources>
+  <Window.Styles><StyleInclude Source="avares://Ma.Vpn.Desktop/ClientStyles.axaml"/></Window.Styles>
+  <Grid Margin="22,18" RowDefinitions="Auto,*,Auto">
+    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,16">
+      <PathIcon Width="24" Height="24" Foreground="{DynamicResource ClientAccent}" VerticalAlignment="Center"
+          Data="F0 M13,1 A12,12 0 1 0 13,25 A12,12 0 1 0 13,1 Z M13,5 A8,8 0 1 0 13,21 A8,8 0 1 0 13,5 Z M15,14 L19,14 L28,27 L23,27 Z"/>
+      <StackPanel Grid.Column="1" Margin="9,0" VerticalAlignment="Center" Spacing="1">
+        <TextBlock Text="Qelray" TextWrapping="Wrap" FontSize="18" FontWeight="Bold"/>
+        <TextBlock Text="Managed account" Classes="muted" FontSize="12"/>
+      </StackPanel>
+      <Button Grid.Column="2" Name="ThemeToggle" Content="Light mode" Click="ToggleTheme"
+          AutomationProperties.Name="Switch color theme" MinHeight="34" FontSize="12" Padding="10,4" HorizontalAlignment="Right"/>
+    </Grid>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="10" Margin="0,0,4,0">
+        <StackPanel HorizontalAlignment="Stretch" Spacing="8" Margin="0,2,0,4">
+          <Grid Width="100" Height="100" HorizontalAlignment="Center">
+            <Ellipse Stroke="{DynamicResource ClientBorder}" StrokeThickness="1"/>
+            <Ellipse Margin="10" Stroke="{DynamicResource ClientBorder}" StrokeThickness="1"/>
+            <Ellipse Name="StateDisc" Margin="18" Fill="{DynamicResource ClientInset}"/>
+            <PathIcon Name="StateShield" Width="36" Height="42" Foreground="{DynamicResource ClientMuted}"
+                Data="M24,1 L45,9 L45,25 Q44,44 24,54 Q4,44 3,25 L3,9 Z M24,6 L7,12 L7,25 Q8,41 24,49 Q40,41 41,25 L41,12 Z"/>
+            <PathIcon Name="StateMark" Width="15" Height="4" Foreground="{DynamicResource ClientMuted}" Data="M0,0 H18 V4 H0 Z"/>
+          </Grid>
+          <TextBlock Name="StateTitle" Text="Get started" TextAlignment="Center" FontSize="28" FontWeight="SemiBold"/>
+          <TextBlock Name="Message" MinHeight="35" TextWrapping="Wrap" TextAlignment="Center" Classes="muted" LineHeight="18"/>
+          <Border CornerRadius="12" Background="{DynamicResource ClientInset}" Padding="10,5" HorizontalAlignment="Center">
+            <TextBlock Text="Selected apps only" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource ClientText}"/>
+          </Border>
+          <TextBlock Name="RoutingScopeNotice" Text="Your browser and other apps are not automatically protected." Classes="muted" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"/>
+        </StackPanel>
+        <TextBlock Name="KeyPolicy" Classes="muted" FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
+              Text="Managed tunnels require hybrid post-quantum key exchange · X25519 + ML-KEM-768"/>
+        <Grid Name="StatsPanel" ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="False">
+          <Border Classes="card">
+            <StackPanel Spacing="5">
+              <TextBlock Text="Assigned region" Classes="label"/>
+              <TextBlock Name="RegionValue" Text="Unassigned" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock Name="RegionDetail" Text="Owner assignment" Classes="muted" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Classes="card">
+            <StackPanel Spacing="5">
+              <TextBlock Text="Session time" Classes="label"/>
+              <TextBlock Name="Duration" Text="—" FontSize="21" FontWeight="SemiBold"/>
+              <TextBlock Text="Local connection" Classes="muted" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+        <Border Name="ProtectionCard" Classes="card" IsVisible="False">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Connection protection" Classes="label"/>
+            <TextBlock Name="TransportStatus" Text="Not connected" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <TextBlock Name="ProtectionDetail" Text="Traffic is not routed through Qelray." Classes="muted" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <StackPanel Name="ConnectionPanel" Spacing="8" IsVisible="False">
+          <Grid>
+            <Button Name="ConnectManaged" Classes="primary" Content="Connect" Click="ConnectTunnel" AutomationProperties.Name="Connect managed VPN"/>
+            <Button Name="DisconnectManaged" Classes="primary" Content="Disconnect" Click="DisconnectTunnel" IsVisible="False" AutomationProperties.Name="Disconnect managed VPN"/>
+          </Grid>
+          <Button Name="Check" Content="Verify account" Click="CheckIdentity"/>
+        </StackPanel>
+        <shared:SubscriptionView Name="SubscriptionPanel" IsVisible="False"/>
+        <Border Name="SystemProxyPanel" Classes="card" IsVisible="False">
+          <StackPanel Spacing="8">
+            <TextBlock Text="System proxy · Private candidate" FontWeight="SemiBold"/>
+            <TextBlock Text="Only browsers and apps that honor Windows proxy settings are covered. This does not change full-device routes." Classes="muted" TextWrapping="Wrap"/>
+            <CheckBox Name="ReplaceProxyPolicy" IsChecked="False"><TextBlock Text="Replace existing proxy settings for this session" TextWrapping="Wrap"/></CheckBox>
+            <CheckBox Name="SkipBrowserPassword" IsChecked="False"><TextBlock Text="Skip proxy password for this session" TextWrapping="Wrap"/></CheckBox>
+            <TextBlock Text="If checked, any app or user on this computer can use your VPN proxy without a password." Classes="muted" TextWrapping="Wrap"/>
+            <TextBlock Text="Previous settings are saved. Unexpected tunnel loss pauses the proxy. After a crash, restart system-proxy mode and choose Restore. Disconnect, Restore or explicitly closing this window returns to ordinary Internet settings; this is not a device-wide kill switch." Classes="muted" TextWrapping="Wrap"/>
+            <TextBlock Name="SystemProxyStatus" Text="Disabled" TextWrapping="Wrap" AutomationProperties.Name="System proxy status"/>
+            <Button Name="EnableSystemProxy" Content="Enable system proxy" Click="EnableProxyMode" IsEnabled="False"/>
+            <Button Name="RestoreSystemProxy" Content="Restore previous proxy" Click="RestoreProxyMode"/>
+            <Button Name="CopyProxyPassword" Content="Copy local proxy password (user: mavpn)" Click="CopySystemProxyPassword" IsVisible="False" IsEnabled="False"/>
+          </StackPanel>
+        </Border>
+        <Border Name="EndpointTestPanel" Classes="card" IsVisible="False">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Dedicated endpoint test" FontWeight="SemiBold"/>
+            <TextBlock Text="Test mode measures the existing authorized connection only. It never grants or activates VPN access." Classes="muted" TextWrapping="Wrap"/>
+            <TextBlock Name="EndpointTestStatus" Text="Connect the dedicated device normally, then prepare a test in the owner dashboard." TextWrapping="Wrap" AutomationProperties.Name="Endpoint test status"/>
+            <Button Name="RunEndpointTest" Content="Check assigned endpoint test" Click="RunAssignedEndpointTest" IsEnabled="False"/>
+          </StackPanel>
+        </Border>
+        <Border Name="EnrollmentPanel" Classes="card">
+          <shared:EnrollmentForm Name="Invitation"/>
+        </Border>
+        <Expander Name="Advanced" Header="Settings &amp; advanced" HorizontalAlignment="Stretch" IsExpanded="False" IsVisible="False">
+          <StackPanel Spacing="10" Margin="0,8,0,0">
+            <CheckBox Name="AutoReconnect" Content="Automatically renew and reconnect (managed)"/>
+            <TextBlock Text="Explicit connection intent; no security downgrade or direct fallback." Classes="muted" TextWrapping="Wrap"/>
+            <CheckBox Name="UseUpstream" Content="Use private LAN SOCKS5 upstream" IsCheckedChanged="UpstreamChanged"/>
+            <TextBox Name="UpstreamAddress" MaxLength="21" IsUndoEnabled="False" IsEnabled="False" Watermark="IPv4:port (optional)" AutomationProperties.Name="Private upstream SOCKS5 address"/>
+            <TextBlock Name="UpstreamHelp" Text="If the selected upstream is unavailable, the connection is refused." Classes="muted" TextWrapping="Wrap"/>
+            <TextBlock Name="SocketPath" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource ClientMuted}"/>
+            <Button Name="CopyManagedProxy" Content="Copy selected-app command" Click="CopyManagedProxyCommand" IsVisible="False" AutomationProperties.Name="Copy private selected-app proxy command"/>
+            <TextBlock Text="Live traffic and latency are not measured in this client yet." Classes="muted" TextWrapping="Wrap"/>
+            <Button Name="Forget" Content="Forget local identity..." Click="ForgetIdentity"/>
+          </StackPanel>
+        </Expander>
+      </StackPanel>
+    </ScrollViewer>
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+      <TextBlock Text="QELRAY · ALPHA" Classes="label" VerticalAlignment="Center"/>
+      <Button Name="CloseOrReturn" Grid.Column="1" Content="Local profiles" Click="CloseWindow" HorizontalAlignment="Right" MinHeight="34" FontSize="12" Padding="10,4"/>
+    </Grid>
+  </Grid>
+</Window>

@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Ma.Vpn.Desktop" x:Class="Ma.Vpn.Desktop.SubscriptionView">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="local:UpgradeOffer" x:DataType="local:UpgradeOffer">
+      <StackPanel>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{CompiledBinding Name}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap"/>
+          <Border Grid.Column="1" IsVisible="{CompiledBinding Recommended}" Background="{DynamicResource ClientAccent}"
+                  CornerRadius="9" Padding="7,2" VerticalAlignment="Center">
+            <TextBlock Text="Recommended" Foreground="{DynamicResource ClientAccentText}" FontSize="11" FontWeight="SemiBold"/>
+          </Border>
+        </Grid>
+        <TextBlock Text="{CompiledBinding Summary}" IsVisible="{CompiledBinding HasSummary}" TextWrapping="Wrap" FontSize="13"/>
+        <TextBlock Text="{CompiledBinding Benefits}" FontWeight="SemiBold" TextWrapping="Wrap" FontSize="13"/>
+        <TextBlock Text="{CompiledBinding Allowance}" Classes="muted" TextWrapping="Wrap"/>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <UserControl.Styles>
+    <Style Selector="RadioButton">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="MinHeight" Value="44"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource ClientBorder}"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{DynamicResource ClientInset}" BorderBrush="{TemplateBinding BorderBrush}"
+                  CornerRadius="12" BorderThickness="2" Padding="8,3">
+            <Grid ColumnDefinitions="Auto,*">
+              <Border Width="16" Height="16" CornerRadius="8" BorderBrush="{DynamicResource ClientFocus}"
+                      BorderThickness="1.5" VerticalAlignment="Top" Margin="0,2,8,0">
+                <Ellipse Name="Dot" Margin="2" Fill="{DynamicResource ClientFocus}" IsVisible="False"/>
+              </Border>
+              <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}" HorizontalContentAlignment="Stretch"/>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton:checked /template/ Ellipse#Dot">
+      <Setter Property="IsVisible" Value="True"/>
+    </Style>
+    <Style Selector="RadioButton:checked">
+      <Setter Property="BorderBrush" Value="{DynamicResource ClientAccent}"/>
+    </Style>
+    <Style Selector="RadioButton:pointerover, RadioButton:focus-visible">
+      <Setter Property="BorderBrush" Value="{DynamicResource ClientFocus}"/>
+    </Style>
+  </UserControl.Styles>
+  <Border Classes="card">
+    <StackPanel Spacing="4">
+      <Grid Name="Header" ColumnDefinitions="Auto,*,Auto">
+        <Border Name="ProfileRow" Width="38" Height="38" CornerRadius="19" Margin="0,0,8,0" IsVisible="False"
+                Background="{DynamicResource ClientInset}" ClipToBounds="True">
+          <Grid>
+            <TextBlock Name="Initial" FontWeight="SemiBold" FontSize="20" Foreground="{DynamicResource ClientFocus}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Image Name="Avatar" Width="38" Height="38" Stretch="UniformToFill"/>
+          </Grid>
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="0,0,8,0">
+          <TextBlock Name="ProfileHandle" Text="MONTHLY PLAN" Classes="muted" FontSize="13" TextTrimming="CharacterEllipsis"/>
+          <TextBlock Name="Title" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        </StackPanel>
+        <Button Grid.Column="2" Name="Reload" MinWidth="44" Click="Refresh"
+                AutomationProperties.Name="Refresh subscription" ToolTip.Tip="Refresh subscription">
+          <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <PathIcon Width="16" Height="16" Data="M20 4V10H14L16.5 7.5A6 6 0 1 0 17.7 14H19.8A8 8 0 1 1 18 6Z"/>
+            <TextBlock Name="RefreshLabel" Text="Refresh" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+      <StackPanel Name="Allowance" Spacing="4" IsVisible="False">
+        <TextBlock Name="Available" FontWeight="SemiBold" TextWrapping="Wrap"/>
+        <ProgressBar Name="Meter" Height="6" Maximum="1" Foreground="{DynamicResource ClientAccent}"
+                     Background="{DynamicResource ClientInset}" AutomationProperties.Name="Monthly allowance available"/>
+        <TextBlock Name="Usage" Classes="muted" TextWrapping="Wrap"/>
+        <TextBlock Name="Devices" TextWrapping="Wrap"/>
+        <TextBlock Name="ResetDate" Classes="muted" TextWrapping="Wrap"/>
+      </StackPanel>
+      <Border Background="{DynamicResource ClientInset}" CornerRadius="9" Padding="10,5"
+              IsVisible="{Binding #Notice.IsVisible}">
+        <TextBlock Name="Notice" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="13" IsVisible="False"/>
+      </Border>
+      <TextBlock Name="Status" Classes="muted" TextWrapping="Wrap" IsVisible="False"/>
+      <StackPanel Name="Actions" Spacing="4" IsVisible="False">
+        <Button Name="Manage" Click="ToggleOptions">
+          <TextBlock Name="ManageText" TextWrapping="Wrap" TextAlignment="Center"/>
+        </Button>
+        <StackPanel Name="Details" IsVisible="False" Spacing="4">
+          <StackPanel Name="Options" Spacing="4"/>
+          <Button Name="Change" Content="Request upgrade" Click="Submit" Classes="primary" IsEnabled="False"/>
+          <Button Name="Cancel" Content="Request cancellation" Click="Submit"/>
+          <TextBlock Text="Approval required. No charge today."
+                     Classes="muted" TextWrapping="Wrap"/>
+        </StackPanel>
+        <Button Name="Withdraw" Content="Withdraw request" Click="Submit" IsVisible="False"/>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

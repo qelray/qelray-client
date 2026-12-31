@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="ClientBackground" Color="#101522"/>
+      <SolidColorBrush x:Key="ClientSurface" Color="#192235"/>
+      <SolidColorBrush x:Key="ClientInset" Color="#242F45"/>
+      <SolidColorBrush x:Key="ClientBorder" Color="#34425D"/>
+      <SolidColorBrush x:Key="ClientText" Color="#F5F7FF"/>
+      <SolidColorBrush x:Key="ClientMuted" Color="#AAB7CD"/>
+      <SolidColorBrush x:Key="ClientAccentText" Color="#161826"/>
+      <SolidColorBrush x:Key="ClientFocus" Color="#CDC7FF"/>
+      <SolidColorBrush x:Key="ClientError" Color="#FFB3AC"/>
+      <LinearGradientBrush x:Key="ClientAccent" StartPoint="0%,0%" EndPoint="100%,0%"><GradientStop Color="#B7B3FF" Offset="0"/><GradientStop Color="#FF9C8F" Offset="1"/></LinearGradientBrush>
+      <LinearGradientBrush x:Key="ClientHover" StartPoint="0%,0%" EndPoint="100%,0%"><GradientStop Color="#D2CDFF" Offset="0"/><GradientStop Color="#FFC0B4" Offset="1"/></LinearGradientBrush>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="ClientBackground" Color="#F6F7FC"/>
+      <SolidColorBrush x:Key="ClientSurface" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ClientInset" Color="#E9EDF7"/>
+      <SolidColorBrush x:Key="ClientBorder" Color="#CDD7E9"/>
+      <SolidColorBrush x:Key="ClientText" Color="#1B2337"/>
+      <SolidColorBrush x:Key="ClientMuted" Color="#526179"/>
+      <SolidColorBrush x:Key="ClientAccentText" Color="#FFFFFF"/>
+      <SolidColorBrush x:Key="ClientFocus" Color="#5652B5"/>
+      <SolidColorBrush x:Key="ClientError" Color="#A52B4C"/>
+      <LinearGradientBrush x:Key="ClientAccent" StartPoint="0%,0%" EndPoint="100%,0%"><GradientStop Color="#4343A6" Offset="0"/><GradientStop Color="#9B397E" Offset="1"/></LinearGradientBrush>
+      <LinearGradientBrush x:Key="ClientHover" StartPoint="0%,0%" EndPoint="100%,0%"><GradientStop Color="#36358F" Offset="0"/><GradientStop Color="#812F6C" Offset="1"/></LinearGradientBrush>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

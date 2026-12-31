@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">linux-x64</RuntimeIdentifier>
+    <ApplicationIcon>Assets/mavpn.ico</ApplicationIcon>
+    <SelfContained>true</SelfContained>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <NuGetLockFilePath Condition="$(RuntimeIdentifier.StartsWith('win-'))">packages.$(RuntimeIdentifier).lock.json</NuGetLockFilePath>
+    <Version>0.1.0-pilot.1</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ma.Vpn.Subscription.Tests" />
+    <AvaloniaResource Include="Assets/**" />
+    <AvaloniaResource Include="../Ma.Vpn.Shared/Theme/ClientPalette.axaml" Link="ClientPalette.axaml" />
+    <AvaloniaResource Include="../Ma.Vpn.Shared/Theme/ClientStyles.axaml" Link="ClientStyles.axaml" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+  </ItemGroup>
+  <Import Project="../Ma.Vpn.Shared/Client.props" />
+</Project>

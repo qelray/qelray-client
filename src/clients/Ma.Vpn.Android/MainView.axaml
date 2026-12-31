@@ -1,0 +1,70 @@
+<UserControl xmlns:shared="using:Ma.Vpn.Desktop" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="Ma.Vpn.Mobile.MainView" Background="{DynamicResource ClientBackground}"
+    Foreground="{DynamicResource ClientText}" FontFamily="avares://Avalonia.Fonts.Inter/Assets#Inter">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="20,36,20,36" Spacing="14" MaxWidth="520">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <PathIcon Width="26" Height="26" Foreground="{DynamicResource ClientAccent}"
+            Data="F0 M13,1 A12,12 0 1 0 13,25 A12,12 0 1 0 13,1 Z M13,5 A8,8 0 1 0 13,21 A8,8 0 1 0 13,5 Z M15,14 L19,14 L28,27 L23,27 Z"/>
+        <StackPanel Grid.Column="1" Margin="9,0" VerticalAlignment="Center">
+          <TextBlock Text="Qelray" TextWrapping="Wrap" FontSize="17" FontWeight="Bold"/>
+          <TextBlock Name="Mode" Text="Managed account" Classes="muted"/>
+        </StackPanel>
+        <Button Grid.Column="2" Name="ThemeButton" Click="ToggleTheme" Content="Light mode" FontSize="12"/>
+      </Grid>
+      <Grid Width="96" Height="96" HorizontalAlignment="Center" Margin="0,6,0,0">
+        <Ellipse Stroke="{DynamicResource ClientBorder}"/>
+        <Ellipse Margin="9" Stroke="{DynamicResource ClientBorder}"/>
+        <Ellipse Margin="17" Fill="{DynamicResource ClientInset}"/>
+        <PathIcon Width="32" Height="38" Foreground="{DynamicResource ClientMuted}"
+            Data="M24,1 L45,9 L45,25 Q44,44 24,54 Q4,44 3,25 L3,9 Z M24,6 L7,12 L7,25 Q8,41 24,49 Q40,41 41,25 L41,12 Z"/>
+        <PathIcon Name="Mark" Width="14" Height="12" Foreground="{DynamicResource ClientAccent}" Data="M0,5 H14 V8 H0 Z"/>
+      </Grid>
+      <StackPanel Spacing="6">
+        <TextBlock Name="Title" Text="Not connected" TextAlignment="Center" TextWrapping="Wrap" FontSize="26" FontWeight="SemiBold"/>
+        <TextBlock Name="Message" Text="Checking the app…" Classes="muted" TextAlignment="Center" TextWrapping="Wrap"/>
+      </StackPanel>
+      <Border Classes="card">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Spacing="5">
+            <TextBlock Text="Routing" Classes="label"/>
+            <TextBlock Text="Selected apps" FontWeight="SemiBold" FontSize="16"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="5">
+            <TextBlock Text="Session time" Classes="label"/>
+            <TextBlock Name="Duration" Text="00:00:00" FontWeight="SemiBold" FontSize="16"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <TextBlock Name="KeyPolicy" Classes="muted" FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
+              Text="Managed tunnels require hybrid post-quantum key exchange · X25519 + ML-KEM-768"/>
+      <Border Classes="card" Name="EnrollmentCard">
+        <shared:EnrollmentForm Name="Invitation"/>
+      </Border>
+      <TextBlock Name="Assignment" TextWrapping="Wrap" IsVisible="False"/>
+      <Border Classes="card" Name="InputCard" IsVisible="False">
+        <StackPanel Spacing="9">
+          <TextBlock Text="Local profile" FontWeight="SemiBold"/>
+          <TextBox Name="Profile" IsUndoEnabled="False" Watermark="vless://…" PasswordChar="●" MaxLength="4096" MinHeight="48" VerticalContentAlignment="Center" AutomationProperties.Name="Private VLESS profile"/>
+          <TextBlock Text="VLESS · REALITY · Vision with hybrid support. The app keeps your link in memory only." Classes="muted" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+      <Border Classes="card" Name="AccessCard" IsVisible="False">
+        <StackPanel Spacing="8">
+          <TextBlock Text="SOCKS5 with remote DNS" Classes="label"/>
+          <TextBlock Name="Address" FontSize="20" FontWeight="SemiBold"/>
+          <TextBlock Text="Username   mavpn"/>
+          <TextBox Name="Secret" IsUndoEnabled="False" IsReadOnly="True" PasswordChar="●" AutomationProperties.Name="Temporary proxy password"/>
+          <Button Name="Reveal" Content="Show password" Click="TogglePassword"/>
+        </StackPanel>
+      </Border>
+      <Button Name="LoginCheck" IsVisible="False" Content="Test Telegram sign-in" />
+      <Button Name="ActionButton" Classes="primary" Content="Connect" Click="ConnectOrStop"/>
+      <shared:SubscriptionView Name="SubscriptionPanel" IsVisible="False"/>
+      <Button Name="SwitchMode" Content="Use a local profile" Click="Switch" />
+      <Button Name="Forget" Content="Forget this device" IsVisible="False" Click="ForgetDevice"/>
+      <TextBlock Name="RoutingNotice" Classes="muted" TextWrapping="Wrap" Text="Only apps you configure for this proxy use the tunnel. Other traffic uses your normal connection. No device kill switch. Local profiles expire after 15 minutes. Managed sessions require active authorization."/>
+      <TextBlock Classes="label" Text="QELRAY  ·  ALPHA" Margin="0,6"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

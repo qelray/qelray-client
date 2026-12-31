@@ -1,0 +1,10 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <AvaloniaXaml Include="$(MSBuildThisFileDirectory)*.axaml" Link="Shared/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Core/*.cs" Link="Shared/Core/%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)Infrastructure/*.cs" Link="Shared/Infrastructure/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

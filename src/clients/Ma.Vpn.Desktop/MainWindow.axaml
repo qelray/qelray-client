@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Ma.Vpn.Desktop.MainWindow" Title="Qelray" Width="440" Height="670" MinWidth="360" MinHeight="560"
+        Icon="avares://Ma.Vpn.Desktop/Assets/mavpn.ico" CanResize="True" WindowStartupLocation="CenterScreen" Background="{DynamicResource ClientBackground}"
+        Foreground="{DynamicResource ClientText}" FontFamily="avares://Avalonia.Fonts.Inter/Assets#Inter">
+  <Window.Resources>
+    <ResourceDictionary><ResourceDictionary.MergedDictionaries>
+      <ResourceInclude Source="avares://Ma.Vpn.Desktop/ClientPalette.axaml"/>
+    </ResourceDictionary.MergedDictionaries></ResourceDictionary>
+  </Window.Resources>
+  <Window.Styles><StyleInclude Source="avares://Ma.Vpn.Desktop/ClientStyles.axaml"/></Window.Styles>
+  <Grid Margin="24,20" RowDefinitions="Auto,*,Auto">
+    <Grid ColumnDefinitions="Auto,*,Auto">
+      <PathIcon Width="26" Height="26" Foreground="{DynamicResource ClientAccent}" VerticalAlignment="Center"
+         Data="F0 M13,1 A12,12 0 1 0 13,25 A12,12 0 1 0 13,1 Z M13,5 A8,8 0 1 0 13,21 A8,8 0 1 0 13,5 Z M15,14 L19,14 L28,27 L23,27 Z"/>
+      <StackPanel Grid.Column="1" Margin="9,0" Spacing="1">
+        <TextBlock Text="Qelray" TextWrapping="Wrap" FontSize="18" FontWeight="Bold"/>
+        <TextBlock Text="Private local profile" Classes="muted" FontSize="12"/>
+      </StackPanel>
+      <Button Grid.Column="2" Name="ThemeToggle" Content="Light mode" Click="ToggleTheme" AutomationProperties.Name="Switch color theme" MinHeight="34" HorizontalAlignment="Right" FontSize="12" Padding="10,4"/>
+    </Grid>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,16,0,10">
+      <StackPanel Spacing="13" Margin="0,0,4,0">
+        <Border Classes="card" Padding="16">
+          <StackPanel Spacing="6">
+            <TextBlock Text="Managed VPN" FontSize="21" FontWeight="SemiBold"/>
+            <TextBlock Name="ManagedDescription" Text="Recommended. Use your account and server-assigned region, without exposing endpoint profiles." Classes="muted" TextWrapping="Wrap"/>
+            <Button Name="Managed" Classes="primary" Content="Open managed home" Click="BeginManaged" TabIndex="0"/>
+          </StackPanel>
+        </Border>
+        <StackPanel Spacing="7" Margin="0,4">
+          <Grid Width="88" Height="88">
+            <Ellipse Stroke="{DynamicResource ClientBorder}" StrokeThickness="1"/>
+            <Ellipse Margin="10" Stroke="{DynamicResource ClientBorder}" StrokeThickness="1"/>
+            <Ellipse Name="Disc" Margin="18" Fill="{DynamicResource ClientInset}"/>
+            <PathIcon Name="Shield" Width="34" Height="40" Foreground="{DynamicResource ClientMuted}"
+              Data="M24,1 L45,9 L45,25 Q44,44 24,54 Q4,44 3,25 L3,9 Z M24,6 L7,12 L7,25 Q8,41 24,49 Q40,41 41,25 L41,12 Z"/>
+            <PathIcon Name="Mark" Width="17" Height="4" Foreground="{DynamicResource ClientMuted}" Data="M0,0 H18 V4 H0 Z"/>
+          </Grid>
+          <TextBlock Name="Status" Text="Checking" FontWeight="SemiBold" FontSize="27" TextAlignment="Center"/>
+          <TextBlock Name="Hint" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" MinHeight="36" LineHeight="18"/>
+          <Border Background="{DynamicResource ClientInset}" CornerRadius="12" Padding="10,5" HorizontalAlignment="Center">
+            <TextBlock Text="Selected apps only" FontSize="12" FontWeight="SemiBold"/>
+          </Border>
+          <TextBlock Name="RoutingScopeNotice" Text="Your browser and other apps are not automatically protected." Classes="muted" FontSize="12" TextAlignment="Center" TextWrapping="Wrap"/>
+        </StackPanel>
+        <Border Classes="card" Padding="14">
+          <Grid ColumnDefinitions="38,*,Auto">
+            <Border Background="{DynamicResource ClientInset}" CornerRadius="10" Height="38">
+              <PathIcon Width="19" Height="20" Foreground="{DynamicResource ClientText}" Data="M3,1 H15 L21,7 V23 H3 Z M5,3 V21 H19 V9 H13 V3 Z M15,4 V7 H18 Z M8,12 H16 V14 H8 Z M8,16 H14 V18 H8 Z"/>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="3" VerticalAlignment="Center">
+              <TextBlock Name="ProfileName" FontWeight="SemiBold" FontSize="15"/>
+              <TextBlock Name="ProfileDetails" Classes="muted" TextWrapping="Wrap"/>
+            </StackPanel>
+            <Ellipse Grid.Column="2" Name="ProfileDot" Width="7" Height="7"/>
+          </Grid>
+        </Border>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+          <Button Name="Action" Content="Connect" Click="Toggle" TabIndex="1" AutomationProperties.Name="Connect or disconnect local profile"/>
+          <Button Grid.Column="1" Name="Import" Content="Import profile" Click="BeginImport" TabIndex="2" AutomationProperties.Name="Import local profile"/>
+        </Grid>
+        <Button Name="CopyProxy" IsVisible="False" Content="Copy selected-app test command" Click="CopyProxyCommand" TabIndex="3"/>
+      </StackPanel>
+    </ScrollViewer>
+    <TextBlock Grid.Row="2" Text="LOCAL PROFILE · PRIVATE ALPHA" Classes="label"/>
+  </Grid>
+</Window>

@@ -1,0 +1,7 @@
+<resources>
+  <style name="PilotTheme" parent="Theme.AppCompat.NoActionBar">
+    <item name="android:windowBackground">#101522</item>
+    <item name="android:colorAccent">#B7B3FF</item>
+    <item name="android:windowNoTitle">true</item>
+  </style>
+</resources>

@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="Ma.Vpn.Desktop.EnrollmentForm">
+  <StackPanel Spacing="9">
+    <TextBlock Text="Sign in to Qelray" TextWrapping="Wrap" FontSize="18" FontWeight="SemiBold"/>
+    <TextBlock Name="EnrollmentDescription" Text="Choose a sign-in method. Your browser will give you a code for this device." Classes="muted" TextWrapping="Wrap"/>
+    <StackPanel Name="Providers" Spacing="6">
+      <Button Name="Google" Content="Continue with Google" Click="OpenLogin"/>
+      <Button Name="BotInvite" Content="Get invitation from Telegram bot" Click="OpenBot"/>
+      <Button Name="Telegram" Content="Continue with Telegram" Click="OpenLogin"/>
+      <Button Name="TelegramBrowser" Content="Use Telegram in browser" IsVisible="False" Click="OpenLogin"/>
+      <Button Name="Email" Content="Continue with email" Click="OpenLogin"/>
+    </StackPanel>
+    <StackPanel Name="Manual" Spacing="7">
+      <TextBlock Name="OriginLabel" Text="Control-plane address for invitations" Classes="label"/>
+      <TextBox Name="Origin" MaxLength="512" IsUndoEnabled="False" Watermark="https://trusted-control-plane" AutomationProperties.Name="Trusted control-plane HTTPS origin"/>
+    </StackPanel>
+    <TextBlock Name="Prompt" Text="Or use a one-time invitation" Classes="label"/>
+    <TextBox Name="Code" PasswordChar="●" IsUndoEnabled="False" MaxLength="80" Watermark="Enrollment code" AutomationProperties.Name="One-time enrollment code"/>
+    <Button Name="Enroll" Classes="primary" Content="Enroll device" Click="SubmitClick"/>
+    <Button Name="Back" IsVisible="False" Content="Use another method" Click="Reset"/>
+  </StackPanel>
+</UserControl>

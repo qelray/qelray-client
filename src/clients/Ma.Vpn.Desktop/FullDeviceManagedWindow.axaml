@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="Ma.Vpn.Desktop.FullDeviceManagedWindow" Title="Qelray · Full-device private candidate"
+    Width="460" Height="525" MinWidth="360" MinHeight="480" WindowStartupLocation="CenterScreen"
+    Background="{DynamicResource ClientBackground}" Foreground="{DynamicResource ClientText}"
+    FontFamily="avares://Avalonia.Fonts.Inter/Assets#Inter">
+  <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://Ma.Vpn.Desktop/ClientPalette.axaml"/>
+  </ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
+  <Window.Styles><StyleInclude Source="avares://Ma.Vpn.Desktop/ClientStyles.axaml"/></Window.Styles>
+  <ScrollViewer Margin="22,18">
+    <StackPanel Spacing="12">
+      <Grid ColumnDefinitions="Auto,*">
+        <PathIcon Width="26" Height="26" Foreground="{DynamicResource ClientAccent}"
+            Data="F0 M13,1 A12,12 0 1 0 13,25 A12,12 0 1 0 13,1 Z M13,5 A8,8 0 1 0 13,21 A8,8 0 1 0 13,5 Z M15,14 L19,14 L28,27 L23,27 Z"/>
+        <StackPanel Grid.Column="1" Margin="9,0" Spacing="1">
+          <TextBlock Text="Qelray" TextWrapping="Wrap" FontSize="18" FontWeight="Bold"/>
+          <TextBlock Text="Full-device · Private candidate" Classes="muted"/>
+        </StackPanel>
+      </Grid>
+      <TextBlock Name="KeyPolicy" Classes="muted" FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
+              Text="Managed tunnels require hybrid post-quantum key exchange · X25519 + ML-KEM-768"/>
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Text="Protection status" Classes="label"/>
+          <TextBlock Name="StatusTitle" Text="Not verified" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.Name="Full-device status"/>
+          <TextBlock Name="StatusDetail" Text="The app has not verified an installed service." Classes="muted" TextWrapping="Wrap" AutomationProperties.Name="Full-device status detail"/>
+          <TextBlock Name="Region" Text="Region: Unassigned" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+      <Button Name="RequestAccess" Classes="primary" Content="Verify service and connect" Click="RequestConnection" AutomationProperties.Name="Verify private full-device service and request managed access"/>
+      <Button Name="StopAccess" Content="Stop service" Click="StopConnection" IsEnabled="False" AutomationProperties.Name="Stop private full-device service"/>
+      <Border Classes="card"><StackPanel Spacing="6">
+        <TextBlock Text="Safety" FontWeight="SemiBold"/>
+        <TextBlock Text="This mode never uses an imported profile or falls back to selected apps. A lease is not proof of Internet connectivity. If the service stops, machine protection can remain until separately authorized recovery." TextWrapping="Wrap" Classes="muted"/>
+      </StackPanel></Border>
+      <TextBlock Text="Owner-only candidate · Signed installation required" Classes="label" TextWrapping="Wrap"/>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

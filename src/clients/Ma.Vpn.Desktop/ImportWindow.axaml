@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="Ma.Vpn.Desktop.ImportWindow" Title="Import profile" Width="386" Height="300"
+    WindowStartupLocation="CenterOwner" CanResize="False" Background="{DynamicResource ClientBackground}" Foreground="{DynamicResource ClientText}"
+    FontFamily="avares://Avalonia.Fonts.Inter/Assets#Inter">
+  <Window.Resources>
+    <ResourceDictionary><ResourceDictionary.MergedDictionaries>
+      <ResourceInclude Source="avares://Ma.Vpn.Desktop/ClientPalette.axaml"/>
+    </ResourceDictionary.MergedDictionaries></ResourceDictionary>
+  </Window.Resources>
+  <Window.Styles><StyleInclude Source="avares://Ma.Vpn.Desktop/ClientStyles.axaml"/></Window.Styles>
+  <StackPanel Margin="24" Spacing="12">
+    <TextBlock Text="Import profile" FontWeight="SemiBold" FontSize="22"/>
+    <TextBlock Name="ImportHint" Text="Paste one VLESS link. Import replaces your saved profile on this device." Foreground="{DynamicResource ClientMuted}" TextWrapping="Wrap"/>
+    <TextBox Name="Link" PasswordChar="●" IsUndoEnabled="False" MaxLength="4097" Watermark="vless://"
+        AutomationProperties.Name="VLESS link" CornerRadius="8" Height="42" VerticalContentAlignment="Center"/>
+    <TextBlock Name="Error" Height="38" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource ClientError}"/>
+    <Grid ColumnDefinitions="*,12,*">
+      <Button IsCancel="True" Content="Cancel" Click="Cancel" Height="44" CornerRadius="9" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+      <Button Grid.Column="2" Name="Save" IsDefault="True" Content="Import" Click="Submit" Height="44" CornerRadius="9"
+          Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+    </Grid>
+  </StackPanel>
+</Window>

@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Ma.Vpn.Mobile</RootNamespace>
+    <ApplicationId>app.qelray.android</ApplicationId>
+    <ApplicationTitle>Qelray</ApplicationTitle>
+    <ApplicationDisplayVersion>0.9.10</ApplicationDisplayVersion>
+    <ApplicationVersion>21</ApplicationVersion>
+    <SupportedOSPlatformVersion>28</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers>android-arm;android-arm64;android-x64</RuntimeIdentifiers>
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidUseAssemblyStore>true</AndroidUseAssemblyStore>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <!-- Register activity callbacks dynamically, including Telegram OnNewIntent. -->
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <AvaloniaResource Include="../Ma.Vpn.Shared/Theme/ClientPalette.axaml" Link="ClientPalette.axaml" />
+    <AvaloniaResource Include="../Ma.Vpn.Shared/Theme/ClientStyles.axaml" Link="ClientStyles.axaml" />
+    <AndroidNativeLibrary Include="obj/engine/armeabi-v7a/libmavpn.so" Abi="armeabi-v7a" />
+    <AndroidNativeLibrary Include="obj/engine/arm64-v8a/libmavpn.so" Abi="arm64-v8a" />
+    <AndroidNativeLibrary Include="obj/engine/x86_64/libmavpn.so" Abi="x86_64" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(AndroidTunnelPilot)' == 'true'">
+    <DefineConstants>$(DefineConstants);ANDROID_TUNNEL_PILOT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(AndroidTunnelPilot)' == 'true'">
+    <AndroidNativeLibrary Include="obj/engine/*/libmavpntun.so" />
+  </ItemGroup>
+  <Import Project="../Ma.Vpn.Shared/Client.props" />
+</Project>

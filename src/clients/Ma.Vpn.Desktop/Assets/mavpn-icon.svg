@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Qelray</title>
+  <rect x="18" y="18" width="476" height="476" rx="118" fill="#10182C"/>
+  <circle cx="238" cy="236" r="135" fill="none" stroke="#BBB6FF" stroke-width="48"/>
+  <path d="M220 225 L277 225 L408 408 L347 408 Z" fill="#FFAB99"/>
+  <circle cx="238" cy="101" r="35" fill="#10182C"/>
+  <circle cx="238" cy="101" r="21" fill="#73E4D9"/>
+</svg>
