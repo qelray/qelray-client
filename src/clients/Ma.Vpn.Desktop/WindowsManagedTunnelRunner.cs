@@ -47,7 +47,7 @@ internal sealed class WindowsManagedTunnelRunner
         await serial.WaitAsync(token);
         try
         {
-            if(!OperatingSystem.IsWindows()||!new WindowsSession().Verified()||lease.LeaseId==Guid.Empty||
+            if(!OperatingSystem.IsWindows()||!new SelectedAppSession().Verified()||lease.LeaseId==Guid.Empty||
                lease.ValidFor<TimeSpan.FromSeconds(2)||lease.ValidFor>TimeSpan.FromSeconds(60)){ManagedDeviceSession.Diagnostic("engine preflight refused");return false;}
             Process p;
             TaskCompletionSource<bool> ready=new(TaskCreationOptions.RunContinuationsAsynchronously);

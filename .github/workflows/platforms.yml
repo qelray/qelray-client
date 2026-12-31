@@ -1,0 +1,70 @@
+name: Private platform validation
+on:
+  workflow_dispatch:
+  push:
+    branches: ['validation/platforms-06']
+permissions:
+  contents: read
+concurrency:
+  group: validate-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    if: github.event.repository.private && github.actor == 'qelray-publisher[bot]' && github.triggering_actor == github.actor
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, rid: linux-x64 }
+          - { runner: windows-2025, rid: win-x64 }
+          - { runner: macos-15, rid: osx-arm64 }
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      CGO_ENABLED: '0'
+      GOTOOLCHAIN: local
+      GOWORK: 'off'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      RID: ${{ matrix.rid }}
+    steps:
+      - name: Fetch the exact private SHA-256 revision
+        env:
+          READ_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{64}$ ]]
+          git init -q --object-format=sha256 .
+          git config core.autocrlf false
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth=$(printf 'x-access-token:%s' "$READ_TOKEN" | base64 | tr -d '\r\n')
+          echo "::add-mask::$auth"
+          git -c "http.extraHeader=Authorization: Basic $auth" fetch --no-tags --depth=1 origin "$GITHUB_REF"
+          unset auth READ_TOKEN
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          git checkout -q --detach "$GITHUB_SHA"
+          test "$(git rev-parse --show-object-format)" = sha256
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '10.0.405'
+      - name: Build desktop apphost on its target OS
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then py=python; else py=python3; fi
+          "$py" -B -c 'import sys;sys.path.insert(0,"scripts");from package_desktop import publish_client;from pathlib import Path;import os;publish_client(os.environ["RID"],Path("publish").resolve())'
+          app=./publish/Ma.Vpn.Desktop
+          if [[ "$RUNNER_OS" == Windows ]]; then app="$app.exe"; fi
+          status=0
+          "$app" --verify-engine || status=$?
+          test "$status" = 1
+      - name: Headless desktop tests and Android version guards
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s scripts
+          project=src/clients/Ma.Vpn.Subscription.Tests
+          dotnet restore "$project" --locked-mode -p:NuGetAuditMode=all -p:NuGetAuditLevel=low
+          dotnet test "$project" -c Release --no-restore --verbosity minimal --nologo

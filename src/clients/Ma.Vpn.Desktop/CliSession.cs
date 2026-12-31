@@ -9,30 +9,26 @@ internal sealed class CliSession
     private readonly string executable = Path.Combine(AppContext.BaseDirectory, "mavpn");
     private readonly string state = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".mavpn");
     private Process? child;
-    private readonly WindowsSession? windows = OperatingSystem.IsWindows() && DesktopCapabilities.Current.LocalProfiles ? new() : null;
+    private readonly SelectedAppSession? selectedApp = (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()) && DesktopCapabilities.Current.LocalProfiles ? new() : null;
     private static bool SupportsLinuxEngine => OperatingSystem.IsLinux() && DesktopCapabilities.Current.LocalProfiles;
+    public bool UsesLoopbackProxy => selectedApp != null;
     public bool SupportsManaged => DesktopCapabilities.Current.Managed;
-    public string? ProxyCommand => windows?.ProxyCommand;
+    public string? ProxyCommand => selectedApp?.ProxyCommand;
 
-    public bool HasProfile => windows?.HasProfile ?? (SupportsLinuxEngine && File.Exists(Path.Combine(state, "profile")));
-    public bool HasSocket => windows?.HasSocket ?? (SupportsLinuxEngine && File.Exists(Path.Combine(state, "control.sock")));
-    public bool OwnsProcess => windows?.OwnsProcess ?? (child != null);
-    public bool Exited => windows?.Exited ?? (child?.HasExited == true);
+    public bool HasProfile => selectedApp?.HasProfile ?? (SupportsLinuxEngine && File.Exists(Path.Combine(state, "profile")));
+    public bool HasSocket => selectedApp?.HasSocket ?? (SupportsLinuxEngine && File.Exists(Path.Combine(state, "control.sock")));
+    public bool OwnsProcess => selectedApp?.OwnsProcess ?? (child != null);
+    public bool Exited => selectedApp?.Exited ?? (child?.HasExited == true);
 
     public bool Verified()
     {
-        if (windows != null) return windows.Verified();
+        if (selectedApp != null) return selectedApp.Verified();
         if (!SupportsLinuxEngine) return false;
 
         try
         {
             using FileStream file = File.OpenRead(executable);
-            string? pin = RuntimeInformation.ProcessArchitecture switch
-            {
-                Architecture.X64 => "27477546dfe625164ce3638820bae775689e27e6a8abcf3bbe7b9a07141bc4d7",
-                Architecture.Arm64 => "d766f7ff22fb815fded5da438376c1cb92794dce31b8b7a262f029abb23d3b06",
-                _ => null
-            };
+            string? pin = EnginePins.Current;
             return pin != null && Convert.ToHexStringLower(SHA256.HashData(file)) == pin;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
@@ -59,7 +55,7 @@ internal sealed class CliSession
 
     public void Connect()
     {
-        if (windows != null) { windows.Connect(); return; }
+        if (selectedApp != null) { selectedApp.Connect(); return; }
         if (child != null) throw new InvalidOperationException();
         child = Start("connect");
         child.StandardInput.Close();
@@ -67,7 +63,7 @@ internal sealed class CliSession
 
     public async Task<string?> ImportAsync(string? input)
     {
-        if (windows != null) return await windows.ImportAsync(input);
+        if (selectedApp != null) return await selectedApp.ImportAsync(input);
         var error = PanelLink.Prepare(input, out var link);
         if (error != null) return error;
         const string fallback = "Import failed. Check the CLI and private storage.";
@@ -88,7 +84,7 @@ internal sealed class CliSession
         return await RunAsync("import", link, CancellationToken.None, Classify) ? null : reason;
     }
 
-    public Task<bool> CheckAsync(CancellationToken token) => windows?.CheckAsync(token) ?? RunAsync("status", null, token);
+    public Task<bool> CheckAsync(CancellationToken token) => selectedApp?.CheckAsync(token) ?? RunAsync("status", null, token);
 
     private async Task<bool> RunAsync(string command, string? input, CancellationToken token, DataReceivedEventHandler? onError = null)
     {
@@ -117,7 +113,7 @@ internal sealed class CliSession
 
     public async Task StopAsync()
     {
-        if (windows != null) { await windows.StopAsync(); return; }
+        if (selectedApp != null) { await selectedApp.StopAsync(); return; }
         if (child == null) return;
         var process = child;
         if (!process.HasExited)
