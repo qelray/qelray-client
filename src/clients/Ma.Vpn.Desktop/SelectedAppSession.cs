@@ -1,31 +1,22 @@
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace Ma.Vpn.Desktop;
 
-// The Windows local-profile pilot stores no profile or proxy password on disk.
+// The selected-app client stores no profile or proxy password on disk.
 // The foreground engine must pass strict hybrid DNS + HTTPS before readiness.
 // A single outstanding health query prevents stale results being reused.
-internal sealed class WindowsSession
+internal sealed class SelectedAppSession
 {
     private readonly object gate = new();
-    private readonly string executable = Path.Combine(AppContext.BaseDirectory, "mavpn.exe");
+    private readonly string executable = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "mavpn.exe" : "mavpn");
     private string? profile;
     private Process? child;
     private bool connected;
     private int port;
     private string? user, password;
     private TaskCompletionSource<bool>? pending;
-
-    private static string? ExpectedHash => RuntimeInformation.ProcessArchitecture switch
-    {
-        Architecture.X64 => "83db20171dd1bcaaf20fb62fd4047696455c7087c57ff45002063d1831f39f78",
-        Architecture.X86 => "bc4b0db48572f0b46e5552a5fe65e81ceffb2c9632028ac11b423e39c943c53b",
-        Architecture.Arm64 => "c5eb950fb9c697f7b07a1e82673c48ce4b100d5055ec5de4e596242e7923ffbc",
-        _ => null
-    };
 
     public bool HasProfile { get { lock (gate) return profile != null; } }
     public bool HasSocket { get { lock (gate) return connected && child != null && !child.HasExited; } }
@@ -37,15 +28,15 @@ internal sealed class WindowsSession
         {
             lock (gate)
                 return connected && child != null && !child.HasExited && user != null && password != null
-                    ? $"curl.exe --noproxy \"\" --proxy socks5h://127.0.0.1:{port} --proxy-user \"{user}:{password}\" https://example.com/"
+                    ? $"{(OperatingSystem.IsWindows() ? "curl.exe" : "curl")} --noproxy \"\" --proxy socks5h://127.0.0.1:{port} --proxy-user \"{user}:{password}\" https://example.com/"
                     : null;
         }
     }
 
     public bool Verified()
     {
-        var pin = ExpectedHash;
-        if (!OperatingSystem.IsWindows() || pin is not { Length: 64 }) return false;
+        string? pin = EnginePins.Current;
+        if (!(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()) || pin is not { Length: 64 }) return false;
         try { using var f = File.OpenRead(executable); return Convert.ToHexStringLower(SHA256.HashData(f)) == pin; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }

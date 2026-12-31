@@ -16,10 +16,15 @@
     <!-- Register activity callbacks dynamically, including Telegram OnNewIntent. -->
     <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
     <PublishTrimmed>false</PublishTrimmed>
+    <AndroidTunnelPilot Condition="'$(AndroidTunnelPilot)' == '' and '$(Configuration)' == 'Release'">true</AndroidTunnelPilot>
+    <AndroidTunnelPilot Condition="'$(AndroidTunnelPilot)' == ''">false</AndroidTunnelPilot>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" />
+    <!-- Keep the managed and native SkiaSharp versions together for 16 KiB Android pages. -->
+    <PackageVersion Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <AvaloniaResource Include="../Ma.Vpn.Shared/Theme/ClientPalette.axaml" Link="ClientPalette.axaml" />
@@ -32,7 +37,13 @@
     <DefineConstants>$(DefineConstants);ANDROID_TUNNEL_PILOT</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="'$(AndroidTunnelPilot)' == 'true'">
-    <AndroidNativeLibrary Include="obj/engine/*/libmavpntun.so" />
+    <AndroidNativeLibrary Include="obj/engine/armeabi-v7a/libmavpntun.so" Abi="armeabi-v7a" />
+    <AndroidNativeLibrary Include="obj/engine/arm64-v8a/libmavpntun.so" Abi="arm64-v8a" />
+    <AndroidNativeLibrary Include="obj/engine/x86_64/libmavpntun.so" Abi="x86_64" />
   </ItemGroup>
+  <Target Name="ValidateAndroidTunnelPilot" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(AndroidTunnelPilot)' != 'true' and '$(AndroidTunnelPilot)' != 'false'"
+           Text="AndroidTunnelPilot must be true or false." />
+  </Target>
   <Import Project="../Ma.Vpn.Shared/Client.props" />
 </Project>

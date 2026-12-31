@@ -10,6 +10,11 @@ if [[ ${GITHUB_REF:-} == refs/tags/* ]]; then
 else
     python3 "$validator"
 fi
+tunnel=$(dotnet msbuild Ma.Vpn.Android.csproj -nologo -p:Configuration=Release "$@" -getProperty:AndroidTunnelPilot)
+case "${tunnel,,}" in
+    true|false) ;;
+    *) echo "AndroidTunnelPilot must be true or false." >&2; exit 1 ;;
+esac
 export GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0
 test "$(go env GOVERSION)" = go1.26.12
 engine="$PWD/obj/engine"
@@ -24,6 +29,6 @@ mkdir -p "$engine"/{armeabi-v7a,arm64-v8a,x86_64}
  # uses pure Go on the Linux ABI with Android's 64-bit PIE loader.
  GOOS=linux GOARCH=amd64 go build -buildmode=pie -mod=readonly -trimpath -buildvcs=false -tags with_utls -ldflags='-s -w -R 16384 -I /system/bin/linker64' -o "$engine/x86_64/libmavpn.so" .
 )
-if [[ " $* " == *" -p:AndroidTunnelPilot=true "* ]]; then bash build-tun.sh; fi
+if [[ ${tunnel,,} == true ]]; then bash build-tun.sh; fi
 dotnet restore --locked-mode
 dotnet build -t:SignAndroidPackage -c Release --no-restore "$@"

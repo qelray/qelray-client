@@ -65,7 +65,7 @@ public partial class MainWindow : Window
         Import.IsEnabled = ready && !busy && !cli.OwnsProcess && !external;
         Managed.IsEnabled = cli.SupportsManaged && !busy && !cli.OwnsProcess && !external;
         if (!cli.SupportsManaged) { Managed.Content = "Managed mode unavailable"; ManagedDescription.Text = "This platform pilot supports private local profiles only. Managed accounts require native platform qualification."; }
-        CopyProxy.IsVisible = OperatingSystem.IsWindows() && connected && cli.ProxyCommand != null;
+        CopyProxy.IsVisible = cli.UsesLoopbackProxy && connected && cli.ProxyCommand != null;
         CopyProxy.IsEnabled = CopyProxy.IsVisible && !busy;
     }
 
@@ -126,7 +126,7 @@ public partial class MainWindow : Window
             }
             Render("Connecting", "Checking the tunnel and DNS…");
             cli.Connect();
-            for (int i = 0; i < (OperatingSystem.IsWindows() ? 520 : 120) && !closing && !cli.Exited && !cli.HasSocket; i++)
+            for (int i = 0; i < (cli.UsesLoopbackProxy ? 520 : 120) && !closing && !cli.Exited && !cli.HasSocket; i++)
                 await Task.Delay(100);
             if (closing) return;
             busy = false;
