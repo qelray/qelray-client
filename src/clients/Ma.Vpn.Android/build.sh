@@ -2,6 +2,14 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 validator=../../../scripts/check_android_version.py
+target=SignAndroidPackage
+if [[ ${1:-} == --unsigned ]]; then
+    [[ $# == 1 ]] || { echo "--unsigned requires a clean release build without overrides." >&2; exit 1; }
+    # .NET for Android signs during Build outside an IDE, even for PackageForAndroid.
+    target=PackageForAndroid
+    set -- -p:BuildingInsideVisualStudio=true
+    [[ ! -e bin/Release && ! -e obj/Release ]] || { echo "Use a fresh release build directory." >&2; exit 1; }
+fi
 if [[ ${GITHUB_REF:-} == refs/tags/* ]]; then
     dotnet msbuild Ma.Vpn.Android.csproj -nologo -p:Configuration=Release "$@" \
         -getProperty:ApplicationId,ApplicationDisplayVersion,ApplicationVersion |
@@ -15,6 +23,10 @@ case "${tunnel,,}" in
     true|false) ;;
     *) echo "AndroidTunnelPilot must be true or false." >&2; exit 1 ;;
 esac
+if [[ $target == PackageForAndroid && ${tunnel,,} != true ]]; then
+    echo "Unsigned release packaging requires the Android tunnel." >&2
+    exit 1
+fi
 export GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0
 test "$(go env GOVERSION)" = go1.26.12
 engine="$PWD/obj/engine"
@@ -31,4 +43,9 @@ mkdir -p "$engine"/{armeabi-v7a,arm64-v8a,x86_64}
 )
 if [[ ${tunnel,,} == true ]]; then bash build-tun.sh; fi
 dotnet restore --locked-mode
-dotnet build -t:SignAndroidPackage -c Release --no-restore "$@"
+dotnet build -t:"$target" -c Release --no-restore "$@"
+if [[ $target == PackageForAndroid ]]; then
+    apk=bin/Release/net10.0-android/app.qelray.android.apk
+    [[ -f $apk && ! -e ${apk%.apk}-Signed.apk ]] || { echo "Expected only an unsigned APK." >&2; exit 1; }
+    python3 -B ../../../scripts/check_android_apk.py --unsigned "$apk"
+fi

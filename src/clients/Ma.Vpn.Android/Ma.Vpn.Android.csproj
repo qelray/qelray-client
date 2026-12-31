@@ -41,6 +41,13 @@
     <AndroidNativeLibrary Include="obj/engine/arm64-v8a/libmavpntun.so" Abi="arm64-v8a" />
     <AndroidNativeLibrary Include="obj/engine/x86_64/libmavpntun.so" Abi="x86_64" />
   </ItemGroup>
+  <ItemGroup Condition="'$(QelrayNotices)' != ''">
+    <AndroidAsset Include="$(QelrayNotices)" Link="THIRD-PARTY-NOTICES.txt" LogicalName="THIRD-PARTY-NOTICES.txt" />
+  </ItemGroup>
+  <Target Name="CheckNoticeInput" BeforeTargets="PrepareForBuild">
+    <Error Condition="('$(QelrayNotices)' != '' or $(GITHUB_REF.StartsWith('refs/tags/'))) and !Exists('$(QelrayNotices)')"
+           Text="Supply a reviewed third-party notices file for this Android build." />
+  </Target>
   <Target Name="ValidateAndroidTunnelPilot" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(AndroidTunnelPilot)' != 'true' and '$(AndroidTunnelPilot)' != 'false'"
            Text="AndroidTunnelPilot must be true or false." />

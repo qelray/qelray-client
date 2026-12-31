@@ -64,6 +64,18 @@
       <Button Name="SwitchMode" Content="Use a local profile" Click="Switch" />
       <Button Name="Forget" Content="Forget this device" IsVisible="False" Click="ForgetDevice"/>
       <TextBlock Name="RoutingNotice" Classes="muted" TextWrapping="Wrap" Text="Only apps you configure for this proxy use the tunnel. Other traffic uses your normal connection. No device kill switch. Local profiles expire after 15 minutes. Managed sessions require active authorization."/>
+      <Button Name="ShowNotices" Content="Third-party notices" Click="ToggleNotices"/>
+      <StackPanel Name="NoticePanel" IsVisible="False" Spacing="8">
+        <TextBlock Text="Third-party notices" FontWeight="SemiBold"/>
+        <ScrollViewer Name="NoticeScroll" Height="270" HorizontalScrollBarVisibility="Disabled">
+          <SelectableTextBlock Name="NoticeText" TextWrapping="Wrap" FontSize="13"/>
+        </ScrollViewer>
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Button Name="PreviousNotice" Content="Previous" Click="PreviousNoticePage"/>
+          <TextBlock Name="NoticeCount" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+          <Button Name="NextNotice" Grid.Column="2" Content="Next" Click="NextNoticePage"/>
+        </Grid>
+      </StackPanel>
       <TextBlock Classes="label" Text="QELRAY  ·  ALPHA" Margin="0,6"/>
     </StackPanel>
   </ScrollViewer>
