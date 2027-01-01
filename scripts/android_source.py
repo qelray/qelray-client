@@ -12,13 +12,14 @@ import subprocess
 import tempfile
 import zipfile
 
-from android_licenses import sbom
+from android_licenses import ENGINES, sbom
+from android_vendor import include, index_modules, manifest, select_engine, suffix_sources
 
 CLIENT = Path(__file__).resolve().parents[1]
 CLIENT_PATHS = """
 Directory.Build.props Directory.Packages.props global.json
-scripts/android_source.py scripts/check_android_apk.py scripts/check_android_version.py
-scripts/android_licenses.py scripts/sign_android.py
+docs/android-rebuild.md scripts/android_source.py scripts/check_android_apk.py scripts/check_android_version.py
+scripts/android_licenses.py scripts/sign_android.py scripts/android_vendor.py scripts/android_determinism.py
 scripts/licenses/tun_offload_linux.go.txt scripts/licenses/stack_gvisor_tcpbuf_default.go.txt
 """.split()
 ANDROID = "src/clients/Ma.Vpn.Android/"
@@ -204,19 +205,37 @@ def create(args):
             "stale notices")
     inventory = sbom(report)
     require(inventory == json.loads((args.review / "sbom.json").read_bytes()), "stale inventory")
-    check_engines(args.apk, report)
+    require(bool(args.apk) != args.android_only, "choose APK audit or Android source-only build")
+    if args.apk:
+        check_engines(args.apk, report)
     versions = {"client": args.client_commit, "engine": args.engine_commit}
     with tempfile.TemporaryDirectory(dir=args.output.parent) as work:
         path = Path(work) / "source.zip"
+        files = {"revisions.json": json.dumps(versions, sort_keys=True).encode(),
+                 "THIRD-PARTY-NOTICES.txt": notices,
+                 "sbom.json": (json.dumps(inventory, indent=2, sort_keys=True) + "\n").encode()}
+        for project, entries in (("qelray-client", client), ("qelray-engine", engine)):
+            for name, data in entries.items():
+                include(files, project + "/" + name, data)
+        inputs = module_inputs(report, engine, args.go_cache)
+        if args.android_only:
+            cache = args.go_cache.resolve()
+            require(Path(os.environ["GOMODCACHE"]).resolve() == cache, "wrong module cache")
+            modules = index_modules(report, inputs, files)
+            suffix_sources(files, modules, args.public_suffix_list)
+            # Never query packages from a mutable checkout. Use the exact selected Git blobs.
+            for name, data in engine.items():
+                target = Path(work).resolve() / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            for role, (sub, _, _) in ENGINES.items():
+                select_engine(Path(work).resolve() / sub, role, modules, report, files)
+            files["SHA256SUMS"] = manifest(files)
+        else:
+            files.update(inputs)
         with zipfile.ZipFile(path, "x") as archive:
-            add(archive, "revisions.json", json.dumps(versions, sort_keys=True).encode())
-            for project, entries in (("qelray-client", client), ("qelray-engine", engine)):
-                for name in sorted(entries):
-                    add(archive, project + "/" + name, entries[name])
-            for name, data in module_inputs(report, engine, args.go_cache):
+            for name, data in sorted(files.items()):
                 add(archive, name, data)
-            add(archive, "THIRD-PARTY-NOTICES.txt", notices)
-            add(archive, "sbom.json", (json.dumps(inventory, indent=2, sort_keys=True) + "\n").encode())
         os.link(path, args.output)
 
 
@@ -226,7 +245,11 @@ if __name__ == "__main__":
     parser.add_argument("--engine", type=Path, default=CLIENT.parent / "qelray-engine")
     for project in ("client", "engine"):
         parser.add_argument("--" + project + "-commit", required=True)
-    for option in ("review", "go-cache", "output", "apk"):
+    parser.add_argument("--public-suffix-list", type=Path, help="pinned public_suffix_list.dat for --android-only")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--apk", type=Path, help="audit original module-mode APK and retain full private cache")
+    mode.add_argument("--android-only", action="store_true", help="stage verified Android sources before building")
+    for option in ("review", "go-cache", "output"):
         parser.add_argument("--" + option, required=True, type=Path)
     os.umask(0o077)
     try:

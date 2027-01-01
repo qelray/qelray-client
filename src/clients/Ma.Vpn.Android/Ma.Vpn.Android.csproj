@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(Configuration)' == 'Release'">true</ContinuousIntegrationBuild>
     <TargetFramework>net10.0-android</TargetFramework>
     <OutputType>Exe</OutputType>
     <RootNamespace>Ma.Vpn.Mobile</RootNamespace>
@@ -51,6 +53,10 @@
   <Target Name="ValidateAndroidTunnelPilot" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(AndroidTunnelPilot)' != 'true' and '$(AndroidTunnelPilot)' != 'false'"
            Text="AndroidTunnelPilot must be true or false." />
+  </Target>
+  <Target Name="NormalizeReleaseDesigner" AfterTargets="_UpdateAndroidResgen"
+          Condition="'$(QelrayReproducible)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <Exec Command="python3 -B &quot;$(MSBuildProjectDirectory)/../../../scripts/android_determinism.py&quot; designer &quot;$(_GenerateResourceDesignerAssemblyOutput)&quot;" />
   </Target>
   <Import Project="../Ma.Vpn.Shared/Client.props" />
 </Project>
