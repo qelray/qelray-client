@@ -2,6 +2,7 @@ import argparse
 from contextlib import redirect_stderr
 import io
 from pathlib import Path
+import re
 import struct
 import tempfile
 import unittest
@@ -53,6 +54,17 @@ class ReleaseTests(unittest.TestCase):
             with self.subTest(changed=changed), patch("check_android_apk.output", return_value=changed):
                 with self.assertRaises(ValueError):
                     check_manifest("example.apk", True)
+
+    def test_production_certificate_matches_verification_guide(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/release.yml").read_text()
+        guide = (root / "docs/android-certificate.md").read_text()
+        pins = re.findall(r"^([a-f0-9]{64})$", guide, re.MULTILINE)
+        self.assertEqual(len(pins), 1)
+        self.assertIn("`app.qelray.android`", guide)
+        configured = re.findall(r"^ +CERT_SHA256: (.+)$", workflow, re.MULTILINE)
+        self.assertEqual(configured, [f"'{pins[0]}'"])
+        self.assertNotIn("vars.ANDROID_CERT_SHA256", workflow)
 
     def test_pinned_signer(self):
         pin = "a" * 64
