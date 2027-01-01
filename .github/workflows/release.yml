@@ -29,7 +29,7 @@ jobs:
       SIGN: >-
         ${{ github.event_name == 'push' && vars.ANDROID_SIGNING_ENABLED == 'true' &&
             vars.ANDROID_SIGNING_SHA == github.sha && github.run_attempt == '1' }}
-      CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+      CERT_SHA256: '5ff01b9a6d2168cdab06cfb83b253d86d5fdc6c8d6da4e09d67d1e5906a94d0c'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
       DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
