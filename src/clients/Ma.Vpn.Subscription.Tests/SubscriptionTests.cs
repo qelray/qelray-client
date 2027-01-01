@@ -41,6 +41,7 @@ public sealed class SubscriptionTests
             CheckEnrollment();
             CheckLayout(window);
             CheckResponsiveHeader(window);
+            CheckPaidPlansDisabled();
             CheckRequests(window);
             CheckThresholds(window);
             CheckLimits(window);
@@ -150,7 +151,29 @@ public sealed class SubscriptionTests
     private Subscription Snapshot => new(current, [
         new Plan(Guid.NewGuid(), "Core", 50_000_000_000, 2, "Everyday browsing on your phone and laptop", 20_000_000), upgrade,
         new Plan(Guid.NewGuid(), "Max", 500_000_000_000, 5, "Extra data for frequent use", 100_000_000)], null, 200_000_000, 300_000_000,
-        new DateTimeOffset(DateTime.UtcNow.Year,DateTime.UtcNow.Month,1,0,0,0,TimeSpan.Zero).AddMonths(1), 1, true);
+        new DateTimeOffset(DateTime.UtcNow.Year,DateTime.UtcNow.Month,1,0,0,0,TimeSpan.Zero).AddMonths(1), 1, true,
+        PaidPlansEnabled: true);
+
+    private void CheckPaidPlansDisabled()
+    {
+        Click("Manage");
+        RadioButton choice = Assert.IsType<RadioButton>(Get<StackPanel>("Options").Children[1]);
+        choice.IsChecked = true;
+        Assert.True(Get<Button>("Change").IsEnabled);
+        server.Data = Snapshot with { PaidPlansEnabled = false, CommittedBytes = current.Bytes, ReservedBytes = 0 };
+        Click("Reload");
+        Assert.Equal("Free", Text("Title"));
+        Assert.StartsWith("100%", Text("Notice"));
+        Assert.Empty(Get<StackPanel>("Options").Children);
+        Assert.False(Get<StackPanel>("Actions").IsVisible);
+        Assert.False(Get<Button>("Change").IsEnabled);
+        int requests = server.Actions.Count;
+        Get<Button>("Change").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(requests, server.Actions.Count);
+        server.Data = Snapshot;
+        Click("Reload");
+        Assert.False(Get<Button>("Change").IsEnabled);
+    }
 
     private void CheckEnrollment()
     {
@@ -289,6 +312,7 @@ public sealed class SubscriptionTests
              "resetsAt":"2030-01-01T00:00:00Z"}
             """;
         Subscription data = JsonSerializer.Deserialize<Subscription>(json, JsonSerializerOptions.Web)!;
+        Assert.False(data.PaidPlansEnabled);
         SubscriptionUsage? usage = SubscriptionUsage.Read(data, DateTimeOffset.UnixEpoch);
         Assert.Equal(500, usage?.Available);
         Assert.Null(usage?.Breakdown);
