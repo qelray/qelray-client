@@ -1,0 +1,23 @@
+# Signing material and backups at any depth
+*.jks
+*.keystore
+*.b64
+*.gpg
+*.[jJ][kK][sS]*
+*.[kK][eE][yY][sS][tT][oO][rR][eE]*
+*.[bB]64*
+*.[gG][pP][gG]*
+*.p12
+*.pfx
+*.pem
+*.key
+signing.properties
+signing.properties.*
+keystore.properties*
+.keystore/
+.signing/
+keystores/
+qelray-signing*/
+**/bin/
+**/obj/
+*.binlog
