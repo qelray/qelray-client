@@ -19,6 +19,7 @@ CLIENT_PATHS = """
 Directory.Build.props Directory.Packages.props global.json
 scripts/android_source.py scripts/check_android_apk.py scripts/check_android_version.py
 scripts/android_licenses.py scripts/sign_android.py
+scripts/licenses/tun_offload_linux.go.txt scripts/licenses/stack_gvisor_tcpbuf_default.go.txt
 """.split()
 ANDROID = "src/clients/Ma.Vpn.Android/"
 SHARED = "src/clients/Ma.Vpn.Shared/"

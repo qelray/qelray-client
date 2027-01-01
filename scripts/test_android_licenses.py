@@ -175,6 +175,29 @@ class LicenseTests(unittest.TestCase):
             self.assertEqual(len(texts), 1)
             self.assertTrue(all(len(item["notices"]) == 2 for item in packs))
 
+    def test_sing_tun_file_credits_and_terms(self):
+        import android_source
+        texts = {}
+        entry = {"name": "github.com/sagernet/sing-tun", "version": "fixture", "notices": []}
+        source = b"reviewed fixture"
+        for filename, (file_digest, notice_digest) in audit.TUN_FILES.items():
+            (self.root / filename).write_bytes(source)
+            self.assertIn("scripts/licenses/" + filename + ".txt", android_source.CLIENT_PATHS)
+        with self.assertRaisesRegex(ValueError, "source"):
+            audit.tun_notices(self.root, entry, texts)
+        pins = {name: (audit.sha(source), pin) for name, (_, pin) in audit.TUN_FILES.items()}
+        with patch.object(audit, "TUN_FILES", pins):
+            audit.tun_notices(self.root, entry, texts)
+        self.assertEqual(len(entry["notices"]), 2)
+        bundle = audit.notice_bundle([entry], texts)
+        for credit in (b"Copyright (C) 2017-2023 WireGuard LLC. All Rights Reserved.",
+                       b"Copyright (c) Tailscale Inc & AUTHORS", b"Permission is hereby granted",
+                       b"Redistribution and use in source and binary forms"):
+            self.assertIn(credit, bundle)
+        with patch.object(audit, "TUN_FILES", {filename: (audit.sha(source), "0" * 64)}):
+            with self.assertRaisesRegex(ValueError, "terms"):
+                audit.tun_notices(self.root, entry, {})
+
     def test_existing_output_is_never_reused(self):
         with self.assertRaisesRegex(ValueError, "new evidence"):
             audit.generate(self.root, self.root, self.root, self.root)

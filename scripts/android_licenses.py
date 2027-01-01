@@ -127,6 +127,29 @@ def selected(directory, tags, files):
     return expected
 
 
+# Source and supplemental notice digests for Android-selected sing-tun files.
+# MIT terms from WireGuard/wireguard-go LICENSE and BSD terms from tailscale/tailscale LICENSE.
+TUN_FILES = {
+    "tun_offload_linux.go": (
+        "e139e10f9614be93c41795b298545850c46acf82d20f986690ccc180454e29df",
+        "4985d3702d23d823425b915626bdb5b2f65b8db1a6ea2d2c76a801c5abd00a75"),
+    "stack_gvisor_tcpbuf_default.go": (
+        "3f355daa293370a3f349fe7573b4533e2760e4ba150a1dd33d259f2025a4ee05",
+        "d53fde610842b0d8133a3f0bae88f78de2e1ecf308b96e9d8af32250acbfd3e4"),
+}
+
+
+def tun_notices(root, entry, texts):
+    for name, (source_hash, terms_hash) in TUN_FILES.items():
+        if sha((root / name).read_bytes()) != source_hash:
+            raise ValueError(f"review changed sing-tun source: {name}")
+        path = Path(__file__).parent / "licenses" / (name + ".txt")
+        terms = path.read_bytes()
+        if sha(terms) != terms_hash:
+            raise ValueError(f"review changed sing-tun terms: {name}")
+        add_notice(texts, entry, "supplement/" + path.name, terms)
+
+
 def go_inputs(engine, texts, gaps):
     version = go(engine, "env", "GOVERSION").strip()
     if version != "go1.26.12":
@@ -153,6 +176,8 @@ def go_inputs(engine, texts, gaps):
                 gaps.append(f"{name} {ver} needs root license identification.")
             elif licenses[0]["sha256"] in ROOT_TERMS:
                 entry["rootTerms"] = ROOT_TERMS[licenses[0]["sha256"]]
+            if name == "github.com/sagernet/sing-tun":
+                tun_notices(root, entry, texts)
             entries[name] = entry
     return runtime, [entries[name] for name in sorted(entries)]
 
