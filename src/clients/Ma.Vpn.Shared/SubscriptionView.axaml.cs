@@ -84,7 +84,7 @@ public sealed partial class SubscriptionView : UserControl
 
     private void Submit(object? sender, RoutedEventArgs args)
     {
-        if (sender == Change && selected != null) Load("change", selected.Id);
+        if (sender == Change && Change.IsVisible && Change.IsEnabled && selected != null) Load("change", selected.Id);
         else if (sender == Cancel) Load("cancel");
         else if (sender == Withdraw) Load("withdraw");
     }
@@ -165,11 +165,13 @@ public sealed partial class SubscriptionView : UserControl
         SubscriptionUsage? usage = SubscriptionUsage.Read(data, DateTimeOffset.UtcNow);
         string? limit = data.Current is Plan plan ? ShowAllowance(plan, data, usage) : null;
         bool pending = data.Pending != null;
-        bool offers = data.Plans.Length > 0;
+        // Earlier servers can list upgrades without enabling paid requests.
+        Plan[] plans = data.PaidPlansEnabled ? data.Plans : [];
+        bool offers = plans.Length > 0;
         Notice.Text = limit;
         Notice.IsVisible = Notice.Text != null;
         SetStatus(data.Pending is Pending request
-            ? $"{PendingMessage(request, data.Plans)}. Awaiting owner review. Your access hasn’t changed."
+            ? $"{PendingMessage(request, plans)}. Awaiting owner review. Your access hasn’t changed."
             : offers ? null : "No upgrades available right now.");
         bool canCancel = data.Current != null && !data.AutomaticFree;
         Actions.IsVisible = pending || offers || canCancel;
@@ -178,10 +180,10 @@ public sealed partial class SubscriptionView : UserControl
         Cancel.IsVisible = !pending && canCancel;
         Change.IsVisible = !pending && offers;
         bool moreDevices = data.Current is Plan current && data.ActiveDevices >= current.Devices &&
-            data.Plans.Any(p => p.Devices > current.Devices);
+            plans.Any(p => p.Devices > current.Devices);
         manageLabel = !offers ? "Manage plan" : moreDevices && limit == null
             ? "Compare device limits" : "Compare upgrades";
-        PopulateOptions(pending ? [] : data.Plans);
+        PopulateOptions(pending ? [] : plans);
         bool exhausted = usage is { Available: 0, Held: 0 };
         bool reveal = exhausted && offers && !pending && !exhaustedShown;
         exhaustedShown = exhausted && (exhaustedShown || reveal);

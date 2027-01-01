@@ -14,7 +14,7 @@ internal sealed record AccountProfile(string Name, string? Username, byte[]? Pho
 internal sealed record Subscription(Plan? Current, Plan[] Plans, Pending? Pending,
     long? CommittedBytes = null, long? ReservedBytes = null, DateTimeOffset? ResetsAt = null,
     int? ActiveDevices = null, bool AutomaticFree = false, AccountProfile? Profile = null,
-    long? InterruptionBytes = null, long? CreditedBytes = null);
+    long? InterruptionBytes = null, long? CreditedBytes = null, bool PaidPlansEnabled = false);
 
 internal sealed partial class ManagedDeviceSession
 {
