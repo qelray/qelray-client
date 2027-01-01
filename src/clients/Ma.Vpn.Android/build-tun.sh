@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 engine="$PWD/obj/engine"
 export GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0
 test "$(go env GOVERSION)" = go1.26.12
-cd ../../../../qelray-engine/linux
+cd ../../../../native/linux
 mode=${1:-readonly}
 if [[ $mode == readonly ]]; then
     go mod verify

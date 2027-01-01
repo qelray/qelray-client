@@ -7,6 +7,7 @@ import zipfile
 
 from android_licenses import ENGINES, NOTICE, PSL_SHA256, TARGETS, go, sha
 
+NATIVE_DIR = "native"
 FIELDS = ("GoFiles CgoFiles CFiles CXXFiles MFiles HFiles FFiles SFiles SwigFiles "
           "SwigCXXFiles SysoFiles EmbedFiles").split()
 
@@ -82,7 +83,8 @@ def select_engine(folder, role, modules, report, files):
     requirements = {r["Path"]: r["Version"] for r in config["Require"]}
     expected = {m["name"]: (m["version"], m["sum"]) for m in report["go"] if role in m["engines"]}
     packages = {}
-    base = "qelray-engine/" + sub + "/vendor/"
+    root = f"{NATIVE_DIR}/{sub}/"
+    base = root + "vendor/"
     for system, arch in TARGETS.values():
         selected = {}
         for item in package_list(folder, tags, args, system, arch):
@@ -93,7 +95,7 @@ def select_engine(folder, role, modules, report, files):
                 for name in names:
                     path = Path(item["Dir"]) / name
                     relative = path.relative_to(folder).as_posix()
-                    check(files["qelray-engine/" + sub + "/" + relative] == path.read_bytes(),
+                    check(files[root + relative] == path.read_bytes(),
                           "first-party input drift")
                 continue
             name, version = mod["Path"], mod["Version"]
