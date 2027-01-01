@@ -1,4 +1,4 @@
-name: Android release preflight
+name: Android release preflight and opt-in signing
 on:
   push:
     tags: ['v*.*.*']
@@ -24,7 +24,16 @@ jobs:
       vars.ANDROID_PREFLIGHT_ENABLED == 'true' &&
       (github.event_name == 'push' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 25
+    env:
+      SIGN: >-
+        ${{ github.event_name == 'push' && vars.ANDROID_SIGNING_ENABLED == 'true' &&
+            vars.ANDROID_SIGNING_SHA == github.sha && github.run_attempt == '1' }}
+      CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+      DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE: 'true'
     steps:
       - name: Verify the exact SHA-256 commit against main
         shell: bash
@@ -36,13 +45,13 @@ jobs:
           git init -q --object-format=sha256 .
           git remote add origin "https://github.com/qelray/qelray-client.git"
           auth=$(printf 'x-access-token:%s' "$READ_TOKEN" | base64 -w0)
-          echo "::add-mask::$auth"
           refs=(refs/heads/main:refs/remotes/origin/main)
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then
             [[ "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]]
             refs+=("$GITHUB_REF:$GITHUB_REF")
           fi
-          git -c http.followRedirects=false -c "http.extraHeader=Authorization: Basic $auth" \
+          GIT_AUTH_HEADER="Authorization: Basic $auth" \
+            git --config-env=http.extraHeader=GIT_AUTH_HEADER -c http.followRedirects=false \
             fetch --no-tags --depth=1 origin "${refs[@]}"
           unset auth READ_TOKEN
           test "$(git rev-parse refs/remotes/origin/main)" = "$GITHUB_SHA"
@@ -63,3 +72,81 @@ jobs:
           [[ "$CANDIDATE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           python3 -B scripts/check_android_version.py --tag "$CANDIDATE" --previous-code "$PREVIOUS_CODE"
           python3 -B -m unittest discover -s scripts
+      - name: Install pinned .NET SDK for approved tag
+        if: env.SIGN == 'true'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '10.0.405'
+      - name: Stage pinned private engine and notices
+        if: env.SIGN == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ vars.ANDROID_INPUT_ASSET_ID }}
+          INPUT_SHA: ${{ vars.ANDROID_INPUT_SHA256 }}
+        run: |
+          set -euo pipefail
+          [[ "${RUNNER_DEBUG:-0}" != 1 && "$CERT_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          [[ "$ASSET" =~ ^[1-9][0-9]*$ && "$INPUT_SHA" =~ ^[0-9a-f]{64}$ ]]
+          gh api -H 'Accept: application/octet-stream' \
+            "repos/qelray/qelray-client/releases/assets/$ASSET" > "$RUNNER_TEMP/inputs.zip"
+          unset GH_TOKEN
+          python3 -B scripts/android_signing_inputs.py "$RUNNER_TEMP/inputs.zip" \
+            "$RUNNER_TEMP/THIRD-PARTY-NOTICES.txt" --sha256 "$INPUT_SHA"
+      - name: Restore locked Android dependencies without signing credentials
+        if: env.SIGN == 'true'
+        shell: bash
+        env:
+          PREVIOUS_CODE: ${{ vars.ANDROID_PREVIOUS_VERSION_CODE }}
+        run: |
+          set -euo pipefail
+          test "$(dotnet --version)" = 10.0.405
+          dotnet workload install android --skip-manifest-update
+          test -d "$DOTNET_ROOT/packs/Microsoft.Android.Sdk.Linux/36.1.2"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          echo "$ANDROID_HOME/build-tools/36.0.0" >> "$GITHUB_PATH"
+          project=src/clients/Ma.Vpn.Android/Ma.Vpn.Android.csproj
+          dotnet restore "$project" --locked-mode -p:NuGetAuditMode=all
+          dotnet msbuild "$project" -nologo -p:Configuration=Release \
+            -getProperty:ApplicationId,ApplicationDisplayVersion,ApplicationVersion |
+            python3 -B scripts/check_android_version.py --evaluated --tag "$GITHUB_REF_NAME" --previous-code "$PREVIOUS_CODE"
+      - name: Publish universal APK with ephemeral signing files
+        if: env.SIGN == 'true'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          QelrayNotices: ${{ runner.temp }}/THIRD-PARTY-NOTICES.txt
+        run: bash scripts/publish_android.sh
+      - name: Remove signing material on every exit
+        if: always()
+        shell: bash
+        run: |
+          set -eu
+          rm -f -- "$RUNNER_TEMP/qelray-release.jks" "$RUNNER_TEMP/qelray-signing/"{store,key,cert.der}
+          if [[ -d "$RUNNER_TEMP/qelray-signing" ]]; then rmdir "$RUNNER_TEMP/qelray-signing"; fi
+      - name: Verify both signature schemes, certificate, package and checksum
+        if: env.SIGN == 'true'
+        shell: bash
+        env:
+          PREVIOUS_CODE: ${{ vars.ANDROID_PREVIOUS_VERSION_CODE }}
+        run: |
+          set -euo pipefail
+          apk="qelray-${GITHUB_REF_NAME#v}-universal.apk"
+          mkdir "$RUNNER_TEMP/verified"
+          cp "$RUNNER_TEMP/published/app.qelray.android-Signed.apk" "$RUNNER_TEMP/verified/$apk"
+          # API 28+ defaults can skip v2 when v3 verifies. Also test from API 24.
+          report=$(apksigner verify --verbose --print-certs --min-sdk-version 24 --Werr "$RUNNER_TEMP/verified/$apk")
+          grep -Fxq 'Verified using v2 scheme (APK Signature Scheme v2): true' <<< "$report"
+          grep -Fxq 'Verified using v3 scheme (APK Signature Scheme v3): true' <<< "$report"
+          (cd "$RUNNER_TEMP/verified" && sha256sum "$apk" > "$apk.sha256" && sha256sum -c "$apk.sha256")
+          python3 -B scripts/sign_android.py verify "$RUNNER_TEMP/verified/$apk" \
+            --tag "$GITHUB_REF_NAME" --previous-code "$PREVIOUS_CODE" \
+            --certificate-sha256 "$CERT_SHA256" --notices "$RUNNER_TEMP/THIRD-PARTY-NOTICES.txt"
+          echo "APK v2 and v3 verified. Certificate SHA-256 $CERT_SHA256"
+          cat "$RUNNER_TEMP/verified/$apk.sha256"
