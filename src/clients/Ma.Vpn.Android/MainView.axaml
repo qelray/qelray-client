@@ -28,7 +28,7 @@
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Spacing="5">
             <TextBlock Text="Routing" Classes="label"/>
-            <TextBlock Text="Selected apps" FontWeight="SemiBold" FontSize="16"/>
+            <TextBlock Name="RoutingScope" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="16"/>
           </StackPanel>
           <StackPanel Grid.Column="1" Spacing="5">
             <TextBlock Text="Session time" Classes="label"/>
@@ -36,6 +36,7 @@
           </StackPanel>
         </Grid>
       </Border>
+      <TextBlock Name="RoutingNotice" Classes="muted" TextWrapping="Wrap"/>
       <TextBlock Name="KeyPolicy" Classes="muted" FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
               Text="Managed tunnels require hybrid post-quantum key exchange · X25519 + ML-KEM-768"/>
       <Border Classes="card" Name="EnrollmentCard">
@@ -63,7 +64,6 @@
       <shared:SubscriptionView Name="SubscriptionPanel" IsVisible="False"/>
       <Button Name="SwitchMode" Content="Use a local profile" Click="Switch" />
       <Button Name="Forget" Content="Forget this device" IsVisible="False" Click="ForgetDevice"/>
-      <TextBlock Name="RoutingNotice" Classes="muted" TextWrapping="Wrap" Text="Only apps you configure for this proxy use the tunnel. Other traffic uses your normal connection. No device kill switch. Local profiles expire after 15 minutes. Managed sessions require active authorization."/>
       <Button Name="ShowNotices" Content="Third-party notices" Click="ToggleNotices"/>
       <StackPanel Name="NoticePanel" IsVisible="False" Spacing="8">
         <TextBlock Text="Third-party notices" FontWeight="SemiBold"/>

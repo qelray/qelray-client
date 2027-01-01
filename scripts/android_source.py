@@ -23,7 +23,7 @@ scripts/android_licenses.py scripts/sign_android.py
 ANDROID = "src/clients/Ma.Vpn.Android/"
 SHARED = "src/clients/Ma.Vpn.Shared/"
 CLIENT_PATHS += [ANDROID + item for item in """
-AndroidEngine.cs AndroidLeaseRetry.cs App.axaml App.axaml.cs DeviceVpn.cs
+AndroidEngine.cs AndroidLeaseRetry.cs AndroidRouting.cs App.axaml App.axaml.cs DeviceVpn.cs
 Ma.Vpn.Android.csproj MainActivity.cs MainView.axaml MainView.axaml.cs MainView.Notices.cs
 ManagedConnection.cs ManagedEngine.cs Properties/AndroidManifest.xml
 Resources/drawable/mavpn.png Resources/values/styles.xml TelegramLogin.cs

@@ -12,6 +12,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+    <Compile Include="../Ma.Vpn.Android/AndroidRouting.cs" Link="AndroidRouting.cs" />
     <ProjectReference Include="../Ma.Vpn.Desktop/Ma.Vpn.Desktop.csproj" />
   </ItemGroup>
 </Project>
