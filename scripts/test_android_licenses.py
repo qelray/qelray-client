@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 import android_licenses as audit
+from android_vendor import NATIVE_DIR
 
 
 ANDROID = Path(__file__).resolve().parents[1] / "src/clients/Ma.Vpn.Android"
@@ -122,7 +123,7 @@ class LicenseTests(unittest.TestCase):
         self.assertEqual(len(packages), 61)
         for kind, (directory, tags, files) in audit.ENGINES.items():
             script = (ANDROID / ("build.sh" if kind == "proxy" else "build-tun.sh")).read_text()
-            self.assertIn("qelray-engine/" + directory, script)
+            self.assertIn(f"cd ../../../../{NATIVE_DIR}/{directory}", script)
             self.assertIn("CGO_ENABLED=0", script)
             self.assertEqual(script.count("-tags " + tags + " "), 3 if kind == "proxy" else 1)
             if kind == "tunnel":

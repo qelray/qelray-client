@@ -41,7 +41,7 @@ test "$(go env GOVERSION)" = go1.26.12
 engine="$PWD/obj/engine"
 mkdir -p "$engine"/{armeabi-v7a,arm64-v8a,x86_64}
 (
- cd ../../../../qelray-engine/windows/engine
+ cd ../../../../native/windows/engine
  if [[ $mode == readonly ]]; then go mod verify; fi
  # Standalone ARMv7 pilot binary uses the Linux syscall ABI, no libc.
  GOOS=linux GOARCH=arm GOARM=7 go build -mod="$mode" -trimpath -buildvcs=false -tags with_utls -ldflags='-s -w -R 16384' -o "$engine/armeabi-v7a/libmavpn.so" .

@@ -20,6 +20,15 @@ Compare unsigned APKs built with the same tool versions. Alignment and release s
 
 The application and engine revisions are in revisions.json. The source bundle preserves the selected upstream files without editing them. It generates vendor/modules.txt for each engine. See upstream/ for retained notices and THIRD-PARTY-NOTICES.txt for the license texts. The source-input inventory in sbom.json includes build dependencies. Hashes for Go modules identify their complete originals, while SHA256SUMS covers the selected files.
 
+## Source layout
+
+The archive contains sibling directories `qelray-client/` and `native/`.
+Keep the supplied layout intact for verified builds. For a local checkout,
+place the matching native sources alongside the client under `native/`
+with `linux/` and `windows/engine/` inside it. The source archive and desktop
+packaging tools also accept `--engine PATH` for a different input directory.
+The archive always uses `native/` regardless of the input directory name.
+
 ## Public Suffix List
 
 The MPL-2.0 list and the Go generator are in upstream/publicsuffix. To reproduce
@@ -28,13 +37,13 @@ Use a separate working copy for this check.
 
 ```bash
 set -euo pipefail
-cd qelray-engine/linux
+cd native/linux
 export GOENV=off GOWORK=off GOTOOLCHAIN=local GOPROXY=off CGO_ENABLED=0
 go build -mod=vendor -trimpath -o ../../upstream/publicsuffix/generate ../../upstream/publicsuffix/gen.go
 cd ../../upstream/publicsuffix
 mkdir data
 ./generate -url '' -version "publicsuffix.org's public_suffix_list.dat, git revision d6c92f1bbb7433e5db7b8405c25d4035fb8ff376 (2026-02-06T07:36:33Z)" < public_suffix_list.dat
 for file in table.go data/text data/children data/nodes; do
-    cmp "$file" "../../qelray-engine/linux/vendor/golang.org/x/net/publicsuffix/$file"
+    cmp "$file" "../../native/linux/vendor/golang.org/x/net/publicsuffix/$file"
 done
 ```

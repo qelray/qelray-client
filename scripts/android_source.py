@@ -13,7 +13,7 @@ import tempfile
 import zipfile
 
 from android_licenses import ENGINES, sbom
-from android_vendor import include, index_modules, manifest, select_engine, suffix_sources
+from android_vendor import NATIVE_DIR, include, index_modules, manifest, select_engine, suffix_sources
 
 CLIENT = Path(__file__).resolve().parents[1]
 CLIENT_PATHS = """
@@ -214,7 +214,7 @@ def create(args):
         files = {"revisions.json": json.dumps(versions, sort_keys=True).encode(),
                  "THIRD-PARTY-NOTICES.txt": notices,
                  "sbom.json": (json.dumps(inventory, indent=2, sort_keys=True) + "\n").encode()}
-        for project, entries in (("qelray-client", client), ("qelray-engine", engine)):
+        for project, entries in (("qelray-client", client), (NATIVE_DIR, engine)):
             for name, data in entries.items():
                 include(files, project + "/" + name, data)
         inputs = module_inputs(report, engine, args.go_cache)
@@ -242,7 +242,7 @@ def create(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, default=CLIENT)
-    parser.add_argument("--engine", type=Path, default=CLIENT.parent / "qelray-engine")
+    parser.add_argument("--engine", type=Path, default=CLIENT.parent / NATIVE_DIR)
     for project in ("client", "engine"):
         parser.add_argument("--" + project + "-commit", required=True)
     parser.add_argument("--public-suffix-list", type=Path, help="pinned public_suffix_list.dat for --android-only")

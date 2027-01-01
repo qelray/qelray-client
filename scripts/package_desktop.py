@@ -86,6 +86,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rid", choices=TARGETS)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--engine", type=Path, default=CLIENT.parent / "qelray-engine")
+    parser.add_argument("--engine", type=Path, default=CLIENT.parent / "native")
     args = parser.parse_args()
     package(args.rid, args.engine.resolve(strict=True), args.output.absolute())
