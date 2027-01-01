@@ -114,8 +114,13 @@ public sealed partial class MainView : UserControl
         Mode.Text = managed ? "Managed account" : "Local profile";
 #if ANDROID_TUNNEL_PILOT
         LoginCheck.IsVisible = ready && idle && managed && account.HasIdentity;
-        RoutingNotice.Text = "Experimental device VPN except Qelray. No kill switch on app exit. Disconnect to restore normal routing.";
+        const bool deviceVpn = true;
+#else
+        const bool deviceVpn = false;
 #endif
+        AndroidRouting routing = AndroidRouting.Describe(deviceVpn, managed);
+        RoutingScope.Text = routing.Label;
+        RoutingNotice.Text = routing.Notice;
         KeyPolicy.IsVisible = managed;
         EnrollmentCard.IsVisible = idle && enrolling;
         SubscriptionPanel.ShowAccount(managed && account.HasIdentity);
